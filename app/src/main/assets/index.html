@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Abalone Rings</title>
+<link rel="stylesheet" href="styles.css">
+<script src="model.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+<header class="masthead">
+  <span class="brand">Abalone Rings</span>
+  <span class="version">UCI №1</span>
+</header>
+<nav class="tabs" aria-label="Ilova bo‘limlari">
+  <button data-page="predict" aria-controls="predict" aria-current="page">Prognoz</button>
+  <button data-page="experiment" aria-controls="experiment">Tajriba</button>
+  <button data-page="defense" aria-controls="defense">Himoya</button>
+</nav>
+<main>
+<p id="load-error" role="alert" hidden></p>
+<section id="predict" class="page">
+  <div class="hero">
+    <div><h1>Qobiq halqalarini hisoblang</h1>
+    <p>Abalone o‘lchovlari asosida Rings qiymatini prognoz qiling.</p></div>
+    <div class="shell-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="card">
+    <h2>O‘lchovlar</h2>
+    <p class="muted">Qiymatlarni UCI fayli masshtabida kiriting. Asl mm yoki gramm qiymati berilgan bo‘lsa, uni 200 ga bo‘ling.</p>
+    <label class="full">Sinov namunasi
+      <select id="demo-select"><option value="">Qo‘lda kiritish</option></select>
+    </label>
+    <form id="predict-form" novalidate>
+      <label class="full">Sex toifasi
+        <select id="sex"><option value="F">F — urg‘ochi</option><option value="I">I — yetilmagan</option><option value="M">M — erkak</option></select>
+      </label>
+      <div id="inputs" class="inputs"></div>
+      <button class="primary" id="predict-button" disabled>Rings prognozini olish</button>
+      <p class="message" id="validation" role="alert" hidden></p>
+    </form>
+  </div>
+  <div class="card output" id="output" tabindex="-1" aria-live="polite" hidden></div>
+  <div class="card">
+    <h2>Ajratib qo‘yilgan namunalar</h2>
+    <p class="muted">Bu kuzatuvlar model o‘qitish, tanlash va yakuniy testdan oldin chetga ajratilgan.</p>
+    <div id="demos"></div>
+    <button class="secondary" data-save="holdout_predictions.csv">Namunalar CSV faylini saqlash</button>
+  </div>
+</section>
+<section id="experiment" class="page" hidden>
+  <div class="hero"><div><h1>Tajriba natijalari</h1><p id="split"></p></div></div>
+  <div class="card"><h2>Modellar taqqoslanishi</h2><p class="muted">Tanlov 5-fold CV MAE asosida. Test MAE va RMSE halqalarda, R² birliksiz.</p>
+    <div id="model-metrics" class="metrics"></div><div id="models"></div>
+    <button class="secondary" data-save="models.csv">Modellar CSV faylini saqlash</button></div>
+  <div class="card"><h2>Haqiqiy va prognoz Rings</h2>
+    <p class="muted">Har bir nuqta test namunasi. Uzuq chiziq ideal prognozni ko‘rsatadi.</p>
+    <canvas id="scatter" role="img" aria-label="Haqiqiy va prognoz Rings nuqtali grafigi"></canvas>
+    <button class="secondary" data-save="test_predictions.csv">Test prognozlari CSV faylini saqlash</button></div>
+  <div class="card"><h2>Rings diapazoni bo‘yicha xato</h2><p class="muted">Ustunlar MAEni ko‘rsatadi. Guruh R² qiymati shu guruhning o‘z o‘rtachasiga nisbatan hisoblanadi.</p><div id="rings-bars"></div>
+    <h3>Qobiq uzunligi bo‘yicha xato</h3>
+    <p class="muted">Length guruhlari trening to‘plamining uchdan bir va uchdan ikki kvantili bilan belgilanadi. Siljish = prognoz − haqiqiy.</p>
+    <div id="length-bars"></div>
+    <button class="secondary" data-save="errors_by_group.csv">Xatolar CSV faylini saqlash</button></div>
+  <div class="card"><h2>Belgilar ahamiyati</h2>
+    <p class="muted">Testda qiymatlarni 20 marta aralashtirganda MAE o‘zgarishi. Hosila belgilar har safar qayta hisoblanadi. Korrelyatsiyalangan o‘lchovlar natijaga ta’sir qiladi.</p>
+    <div id="importance-bars"></div><div id="importance"></div>
+    <button class="secondary" data-save="importance.csv">Ahamiyat CSV faylini saqlash</button>
+    <h3>Belgilarni olib tashlash tajribasi</h3>
+    <p class="muted">Tanlangan algoritm va uning parametrlari bilan treningda qayta o‘qitildi.</p>
+    <div id="ablations"></div>
+    <button class="secondary" data-save="ablations.csv">Ablatsiya CSV faylini saqlash</button></div>
+</section>
+<section id="defense" class="page" hidden>
+  <div class="hero"><div><h1>Himoya uchun izoh</h1><p>Model tanlovi, qolgan xatolar va qo‘llash shartlari.</p></div></div>
+  <div class="card"><h2>Tanlangan yondashuv</h2><p id="choice"></p>
+    <p>Median usuli barcha obyektlarga treningdagi bitta median qiymatni beradi. Ridge L2-jarimali chiziqli bog‘lanishni o‘rganadi. SVR RBF yadro orqali chiziqsiz bog‘lanishlarni o‘rganadi. Random Forest bir nechta qaror daraxti prognozlarini o‘rtachalaydi.</p>
+    <p>Sex one-hot kodlangan. Sonli ustunlar trening o‘rtachasi va standart og‘ishi yordamida standartlanadi. Kengaytirilgan SVR hajm proksisi, umumiy vazn logarifmi va uchta vazn ulushini ham sinaydi.</p>
+  </div>
+  <div class="card"><h2>Qolgan xatolar</h2><p id="limits"></p><p id="signal"></p></div>
+  <div class="card"><h2>Qo‘llash shartlari</h2>
+    <p>UCI ma’lumotlariga o‘xshash abalonelar uchun bir xil o‘lchash usuli va masshtabida dastlabki baho olish mumkin. Yangi hudud yoki populyatsiya uchun mahalliy namunalarda qayta tekshirish kerak.</p>
+    <p>UCI izohi bo‘yicha yosh (yil) = Rings + 1,5. Ilova va tajribada maqsad o‘zgaruvchisi Rings.</p>
+    <p class="muted">Nash, Sellers, Talbot, Cawthorn va Ford (1994). Abalone, UCI Machine Learning Repository. DOI 10.24432/C55C7W · CC BY 4.0.</p>
+  </div>
+</section>
+</main>
+</div>
+</body>
+</html>
