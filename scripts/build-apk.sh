@@ -12,7 +12,12 @@ android_jar="$sdk/platforms/android-35/android.jar"
 java="${JAVA_HOME:+$JAVA_HOME/bin/}"
 build="$root/build"
 src="$root/app/src/main"
-output="$root/dist/Abalone-Rings-v1.0.0.apk"
+version="$(sed -nE 's/.*android:versionName="([^"]+)".*/\1/p' "$src/AndroidManifest.xml")"
+if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo 'AndroidManifest.xml ichida to‘g‘ri versionName qiymati kerak.' >&2
+    exit 2
+fi
+output="$root/dist/Abalone-Rings-v$version.apk"
 mkdir -p "$build" "$root/dist"
 scratch="$(mktemp -d "$build/apk.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT

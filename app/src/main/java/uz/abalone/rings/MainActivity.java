@@ -2,12 +2,16 @@ package uz.abalone.rings;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.ByteArrayOutputStream;
@@ -30,14 +34,23 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         if (state != null) pendingExport = state.getString("export");
         WebView web = new WebView(this);
-        web.setBackgroundColor(0xFFF5F5EC);
-        getWindow().setStatusBarColor(0xFFF5F5EC);
+        int background = 0xFFF5F5EC;
+        web.setBackgroundColor(background);
+        getWindow().setStatusBarColor(background);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
-        web.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            return insets.consumeSystemWindowInsets();
-        });
+        FrameLayout content = new FrameLayout(this);
+        content.setBackgroundColor(background);
+        content.addView(web, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(false);
+            content.setOnApplyWindowInsetsListener((view, insets) -> {
+                Insets safeArea = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
@@ -49,7 +62,7 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(web);
+        setContentView(content);
         web.loadUrl("file:///android_asset/index.html");
     }
 

@@ -72,7 +72,7 @@ APK yig‘ish uchun JDK 17+, Android SDK platformasi 35, Build Tools 35.0.0 va z
 bash scripts/build-apk.sh
 ```
 
-Yig‘ish skripti `dist/Abalone-Rings-v1.0.0.apk` faylini chiqaradi va imzosini tekshiradi. Mahalliy yig‘ishda debug kaliti standart tanlov. O‘z kalitingiz uchun `ABALONE_KEYSTORE`, `ABALONE_KEY_ALIAS`, `ABALONE_STORE_PASSWORD` va `ABALONE_KEY_PASSWORD` o‘zgaruvchilari mavjud.
+Yig‘ish skripti `dist/Abalone-Rings-v1.0.1.apk` faylini chiqaradi va imzosini tekshiradi. Mahalliy yig‘ishda debug kaliti standart tanlov. O‘z kalitingiz uchun `ABALONE_KEYSTORE`, `ABALONE_KEY_ALIAS`, `ABALONE_STORE_PASSWORD` va `ABALONE_KEY_PASSWORD` o‘zgaruvchilari mavjud.
 
 ## Dataset manbasi
 
